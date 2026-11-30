@@ -17,16 +17,13 @@ export class TestTiming extends SuiteScript {
   private static readonly README_PATH: string = "README.md";
   private static readonly ENABLED_VALUE: string = "1";
   private static readonly SKIP_TEST_DETAILS_VARIABLE: string = "CONTEXT_SKIP_TEST_DETAILS";
-  private static readonly NOT_BUILT: string = "The test projects are not built; run npm test first.";
 
   public override async runAsync(): Promise<void> {
     const projects = await this.listTestProjectsAsync();
-    for (const project of projects)
-      if (!await this.pathExistsAsync(project.buildDirectory)) {
-        await this.writeLogAsync(TestTiming.NOT_BUILT);
-        process.exitCode = 1;
-        return;
-      }
+    for (const project of projects) {
+      await this.removeDirectoryAsync(project.buildDirectory);
+      await this.executeTypeScriptCompilerAsync([TestTiming.TYPESCRIPT_PROJECT_OPTION, project.tsconfigPath]);
+    }
 
     const testing = await import("@noldova/context.testing");
     await this.removeDirectoryAsync(TestTiming.TIMING_FOLDER);
