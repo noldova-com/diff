@@ -7,10 +7,19 @@
  */
 
 import { Assert, TestClass, TestMethod } from "@noldova/context.testing";
+
 import { Random } from "./random.js";
 
 @TestClass
 export class RandomTests {
+  @TestMethod
+  public drawsAHundredThousandDistinctSeedsWithoutFallingIntoACycle(): void {
+    const random: Random = new Random(9);
+    const draws: Set<number> = new Set<number>(Array.from({ length: 100_000 }, () => random.next(2 ** 31)));
+
+    Assert.areEqual(100_000, draws.size);
+  }
+
   @TestMethod
   public drawsTwoValuesThatNeitherAlternateNorRepeat(): void {
     const random: Random = new Random(3);

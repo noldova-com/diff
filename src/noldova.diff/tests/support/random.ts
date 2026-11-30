@@ -15,7 +15,7 @@ export class Random {
   }
 
   public next(limit: number): number {
-    this.seed = (this.seed * 1_103_515_245 + 12_345) % Random.RANGE;
+    this.seed = (Math.imul(this.seed, 1_103_515_245) + 12_345) & 0x7fff_ffff;
     return Math.floor(this.seed / Random.RANGE * limit);
   }
 }
