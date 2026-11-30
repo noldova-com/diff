@@ -24,11 +24,11 @@ The manifest's entry is `api/index.js`, with `api/index.d.ts`, and its peers, `@
 
 The tests count the work rather than time it, so a slower or busier machine can't fail them, and a change that makes the work grow with the text does.
 
-- A line diff of two 10,000-line texts with scattered changes reads each line about twice, and no more often per line than in texts half as long: `TextDiffTests.diffsTwo10000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong`.
-- A merge of three such texts reads each line about three times, by the same bound: `Merge3Tests.mergesThree10000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong`.
+- A line diff of two 20,000-line texts with scattered changes reads each line about twice, and no more often per line than in texts half as long: `TextDiffTests.diffsTwo20000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong`.
+- A merge of three such texts reads each line about three times, by the same bound: `Merge3Tests.mergesThree20000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong`.
 - A line diff of two 2,000-line texts over a few repeated lines, with half the lines changed, reads each line under 400 times, and no more often per line than in texts half as long: `TextDiffTests.diffsRepetitiveTextsWithHalfTheirLinesChangedValidlyReadingEachLineNoMoreOftenThanInTextsHalfAsLong`.
-- A character diff of two 50,000-character lines with many changed characters reads each character under 20 times, where a search without anchors or the cost cap reads each about 30 times: `TextDiffTests.diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterFewerThan20Times`. Reads per character vary between about 1 and 14 with the text, so a ratio to a line half as long would depend on the text rather than the size.
-- Each test counts the reads of the arrays the diff takes, allows under 10 reads per line for scattered changes, and the line tests fail when the reads per line grow by more than a quarter from the half-length texts to the full ones.
+- A character diff of two 50,000-character lines with many changed characters reads each character under 5 times, by the same bound: `TextDiffTests.diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterNoMoreOftenThanInALineHalfAsLong`.
+- Each test counts the reads of the arrays the diff takes, allows under 10 reads per line for scattered changes, and fails when the reads per item grow by more than a quarter from the half-length texts to the full ones.
 - Diffs whose search the cost cap ends stay valid: applying the changes to the original gives the modified text, by `TextDiffTests.keepsDiffsOfRandomTextsValidOnceTheCostCapEndsTheSearch`.
 
 ## Testing

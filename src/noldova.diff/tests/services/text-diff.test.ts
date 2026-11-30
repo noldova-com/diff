@@ -58,12 +58,12 @@ export class TextDiffTests {
   }
 
   @TestMethod
-  public diffsTwo10000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong(): void {
-    const half: number = TextDiffTests.diffReadsPerLine(5_000);
-    const full: number = TextDiffTests.diffReadsPerLine(10_000);
+  public diffsTwo20000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong(): void {
+    const half: number = TextDiffTests.diffReadsPerLine(10_000);
+    const full: number = TextDiffTests.diffReadsPerLine(20_000);
 
     Assert.isTrue(full < 10, `The diff read each line ${full.toFixed(2)} times.`);
-    Assert.isTrue(full < half * 1.25, `The diff read each line ${half.toFixed(2)} times at 5,000 lines and ${full.toFixed(2)} times at 10,000.`);
+    Assert.isTrue(full < half * 1.25, `The diff read each line ${half.toFixed(2)} times at 10,000 lines and ${full.toFixed(2)} times at 20,000.`);
   }
 
   @TestMethod
@@ -95,10 +95,12 @@ export class TextDiffTests {
   }
 
   @TestMethod
-  public diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterFewerThan20Times(): void {
-    const reads: number = TextDiffTests.characterReadsPerCharacter(50_000);
+  public diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterNoMoreOftenThanInALineHalfAsLong(): void {
+    const half: number = TextDiffTests.characterReadsPerCharacter(25_000);
+    const full: number = TextDiffTests.characterReadsPerCharacter(50_000);
 
-    Assert.isTrue(reads < 20, `The diff read each character ${reads.toFixed(2)} times.`);
+    Assert.isTrue(full < 5, `The diff read each character ${full.toFixed(2)} times.`);
+    Assert.isTrue(full < half * 1.25, `The diff read each character ${half.toFixed(2)} times at 25,000 and ${full.toFixed(2)} times at 50,000.`);
   }
 
   @TestMethod
