@@ -24,11 +24,11 @@ concurrency:
 jobs:
   build-and-test:
     name: Build and test
-    uses: noldova-com/.github/.github/workflows/build-and-test.yml@a254928e6240ab15fab3fbed53065170df0cf5b8 # trial of .github#75
+    uses: noldova-com/.github/.github/workflows/build-and-test.yml@fdca247a829fe790fd432248f98570caf9e4f9ec # trial of .github#75
     permissions:
       contents: read
       packages: read
     with:
-      targets: linux-x64
+      targets: windows-x64
       publishes: true
       test-times: true
