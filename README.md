@@ -47,7 +47,7 @@ npm test
 The build writes the checkout's head commit into the package's `package.json` as `gitHead`, and fails before building when git can't read it.
 `npm run build --silent -- --list-copies` builds nothing and prints each file the build copies into the package, one per line, with tabs between its source, the package's name and its path inside the package, and then `end of copies`.
 `npm test` compiles the package's tests and the scripts' tests, runs them, which are `@noldova/context.testing` test classes, against the installed package with a 100% coverage gate, and then prints its ten slowest tests with their times, which fail nothing; `npm test -- <filter>` runs only the tests whose package, file, class or method name holds the filter, without the coverage gate.
-`npm run test:timing`, after `npm test`, is the timing check: it runs the built suite three times without coverage, takes each test file's median time, and fails a file over 2 seconds, or a listed file over the time the list gives it, each with a margin of 50%; the files slower than that are listed under [Checks](#checks).
+`npm run test:timing`, after `npm test`, is the timing check: it runs the built suite three times without coverage, takes each test file's median time, and fails a file over 1 second, or a listed file over the time the list gives it, each with a margin of 50%; the files slower than that are listed under [Checks](#checks).
 The entry points live in `scripts/`, the same scripts as CONTEXT's.
 Two options shorten `npm test`'s output, as the CI run uses them:
 
