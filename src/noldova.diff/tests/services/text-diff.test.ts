@@ -189,7 +189,7 @@ export class TextDiffTests {
   private static repetitiveReadsPerLine(count: number): number {
     const random: Random = new Random(7);
     const original: readonly string[] = Array.from({ length: count }, (_, i) => `item${i % 10}`);
-    const modified: readonly string[] = original.map(t => random.below(2) === 0 ? `other${random.below(10)}` : t);
+    const modified: readonly string[] = original.map(t => random.next(2) === 0 ? `other${random.next(10)}` : t);
     const counter: ReadCounter = new ReadCounter();
     const changes: readonly DiffChange[] = counter.diffsOf(() => TextDiff.lines(original, modified));
     Assert.areEqual(modified.join("\n"), TextDiffTests.applied(original, modified, changes).join("\n"));
@@ -199,8 +199,8 @@ export class TextDiffTests {
   private static characterReadsPerCharacter(count: number): number {
     const random: Random = new Random(9);
     const letters: string = "abcdefghijklmnopqrstuvwxyz ";
-    const original: string = Array.from({ length: count }, () => letters[random.below(letters.length)]).join("");
-    const modified: string = Array.from(original, t => random.below(100) === 0 ? "#" : t).join("");
+    const original: string = Array.from({ length: count }, () => letters[random.next(letters.length)]).join("");
+    const modified: string = Array.from(original, t => random.next(100) === 0 ? "#" : t).join("");
     const counter: ReadCounter = new ReadCounter();
     const changes: readonly DiffChange[] = counter.diffsOf(() => TextDiff.characters(original, modified));
     Assert.areEqual(modified, TextDiffTests.applied([...original], [...modified], changes).join(""));
