@@ -11,7 +11,7 @@ import SuiteScript from "./suite-script.ts";
 
 export class TestTiming extends SuiteScript {
   private static readonly RUNS: number = 3;
-  private static readonly FILE_BUDGET_MILLISECONDS: number = 2_000;
+  private static readonly FILE_BUDGET_MILLISECONDS: number = 1_000;
   private static readonly MARGIN: number = 0.5;
   private static readonly TIMING_FOLDER: string = "_build/timing";
   private static readonly README_PATH: string = "README.md";

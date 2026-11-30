@@ -47,7 +47,7 @@ npm test
 The build writes the checkout's head commit into the package's `package.json` as `gitHead`, and fails before building when git can't read it.
 `npm run build --silent -- --list-copies` builds nothing and prints each file the build copies into the package, one per line, with tabs between its source, the package's name and its path inside the package, and then `end of copies`.
 `npm test` compiles the package's tests and the scripts' tests, runs them, which are `@noldova/context.testing` test classes, against the installed package with a 100% coverage gate, and then prints its ten slowest tests with their times, which fail nothing; `npm test -- <filter>` runs only the tests whose package, file, class or method name holds the filter, without the coverage gate.
-`npm run test:timing`, after `npm test`, is the timing check: it runs the built suite three times without coverage, takes each test file's median time, and fails a file over 2 seconds, or a listed file over the time the list gives it, each with a margin of 50%; the files slower than that are listed under [Checks](#checks).
+`npm run test:timing`, after `npm test`, is the timing check: it runs the built suite three times without coverage, takes each test file's median time, and fails a file over 1 second, or a listed file over the time the list gives it, each with a margin of 50%; the files slower than that are listed under [Checks](#checks).
 The entry points live in `scripts/`, the same scripts as CONTEXT's.
 Two options shorten `npm test`'s output, as the CI run uses them:
 
@@ -71,6 +71,8 @@ Test files slower than the timing check's budget:
 |---|---|---|
 | `noldova.diff/services/text-diff-timing.test.js` | 8300 ms | Its timing tests diff a million lines, 5 million characters and 100,000 repetitive lines each bounded by a ratio to a reference work of built-ins over 1,000,000 lines timed just before it, to bound the diff's time and its cost cap, and a 100,000-word text with moved blocks to count the words-first pass's changes. |
 | `noldova.diff/services/merge3-timing.test.js` | 4600 ms | Its timing test merges three million-line texts to bound the merge's time by a ratio to the same reference work. |
+| `noldova.diff/services/text-diff.test.js` | 2000 ms | Its read-count tests diff two 100,000-line texts with scattered changes, two 5,000-line repetitive texts with half their lines changed and a 50,000-character line, each beside texts half as long, to show that the diff reads each line or character no more often as the texts double. |
+| `noldova.diff/services/merge3.test.js` | 1500 ms | Its read-count test merges three 100,000-line texts with scattered changes beside three of 50,000 lines, to show that the merge reads each line no more often as the texts double. |
 
 ## Releases
 
