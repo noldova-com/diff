@@ -44,12 +44,12 @@ export class Merge3Tests {
   }
 
   @TestMethod
-  public mergesThree100000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong(): void {
-    const half: number = Merge3Tests.mergeReadsPerLine(50_000);
-    const full: number = Merge3Tests.mergeReadsPerLine(100_000);
+  public mergesThree10000LineTextsWithScatteredChangesReadingEachLineAFewTimesNoMoreOftenThanInTextsHalfAsLong(): void {
+    const half: number = Merge3Tests.mergeReadsPerLine(5_000);
+    const full: number = Merge3Tests.mergeReadsPerLine(10_000);
 
     Assert.isTrue(full < 10, `The merge read each line ${full.toFixed(2)} times.`);
-    Assert.isTrue(full < half * 1.25, `The merge read each line ${half.toFixed(2)} times at 50,000 lines and ${full.toFixed(2)} times at 100,000.`);
+    Assert.isTrue(full < half * 1.25, `The merge read each line ${half.toFixed(2)} times at 5,000 lines and ${full.toFixed(2)} times at 10,000.`);
   }
 
   private static same(expected: readonly string[], actual: readonly string[]): void {

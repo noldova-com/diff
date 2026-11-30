@@ -71,8 +71,6 @@ Test files slower than the timing check's budget:
 |---|---|---|
 | `noldova.diff/services/text-diff-timing.test.js` | 8300 ms | Its timing tests diff a million lines, 5 million characters and 100,000 repetitive lines each bounded by a ratio to a reference work of built-ins over 1,000,000 lines timed just before it, to bound the diff's time and its cost cap, and a 100,000-word text with moved blocks to count the words-first pass's changes. |
 | `noldova.diff/services/merge3-timing.test.js` | 4600 ms | Its timing test merges three million-line texts to bound the merge's time by a ratio to the same reference work. |
-| `noldova.diff/services/text-diff.test.js` | 2000 ms | Its read-count tests diff two 100,000-line texts with scattered changes, two 5,000-line repetitive texts with half their lines changed and a 50,000-character line, each beside texts half as long, to show that the diff reads each line or character no more often as the texts double. |
-| `noldova.diff/services/merge3.test.js` | 1500 ms | Its read-count test merges three 100,000-line texts with scattered changes beside three of 50,000 lines, to show that the merge reads each line no more often as the texts double. |
 
 ## Releases
 
