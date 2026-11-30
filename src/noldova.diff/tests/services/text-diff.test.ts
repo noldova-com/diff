@@ -95,12 +95,10 @@ export class TextDiffTests {
   }
 
   @TestMethod
-  public diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterNoMoreOftenThanInALineHalfAsLong(): void {
-    const half: number = TextDiffTests.characterReadsPerCharacter(25_000);
-    const full: number = TextDiffTests.characterReadsPerCharacter(50_000);
+  public diffsALongLineWithManyChangedCharactersValidlyReadingEachCharacterFewerThan20Times(): void {
+    const reads: number = TextDiffTests.characterReadsPerCharacter(50_000);
 
-    Assert.isTrue(full < 100, `The diff read each character ${full.toFixed(2)} times.`);
-    Assert.isTrue(full < half * 1.25, `The diff read each character ${half.toFixed(2)} times at 25,000 and ${full.toFixed(2)} times at 50,000.`);
+    Assert.isTrue(reads < 20, `The diff read each character ${reads.toFixed(2)} times.`);
   }
 
   @TestMethod
