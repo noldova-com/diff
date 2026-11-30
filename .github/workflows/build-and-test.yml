@@ -7,6 +7,7 @@
 name: Build and test
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -23,10 +24,11 @@ concurrency:
 jobs:
   build-and-test:
     name: Build and test
-    uses: noldova-com/.github/.github/workflows/build-and-test.yml@07b348bfe2e9ea54e0753462045bb429686e0800 # v2.56.0
+    uses: noldova-com/.github/.github/workflows/build-and-test.yml@2fa1060579728a839a6d88fa3b8966237cb9d6a4 # trial of .github#72
     permissions:
       contents: read
       packages: read
     with:
-      targets: linux-x64 linux-arm64 windows-x64 windows-arm64 macos-x64 macos-arm64
+      targets: linux-x64
       publishes: true
+      test-times: true

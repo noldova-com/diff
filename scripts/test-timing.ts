@@ -12,7 +12,7 @@ import SuiteScript from "./suite-script.ts";
 export class TestTiming extends SuiteScript {
   private static readonly RUNS: number = 3;
   private static readonly FILE_BUDGET_MILLISECONDS: number = 1_000;
-  private static readonly MARGIN: number = 0.5;
+  private static readonly MARGIN: number = Number(process.env["NOLDOVA_TIMING_LIMIT_FACTOR"] ?? "1.5") - 1;
   private static readonly TIMING_FOLDER: string = "_build/timing";
   private static readonly README_PATH: string = "README.md";
   private static readonly ENABLED_VALUE: string = "1";
