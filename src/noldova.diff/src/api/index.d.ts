@@ -94,6 +94,86 @@ export declare class DiffChange {
 }
 
 /**
+ * Two lines of a change that are alike, one of each side.
+ */
+export declare class LineMatch {
+  /**
+   * The line of the original side, counted from 0.
+   */
+  public readonly original: number;
+
+  /**
+   * The line of the modified side, counted from 0.
+   */
+  public readonly modified: number;
+
+  /**
+   * Whether every match that is as good holds the pair. A caller that shows the lines can take any pair; one that writes a file by them should
+   * take only a certain one.
+   */
+  public readonly isCertain: boolean;
+
+  /**
+   * Initializes the pair. The values are taken as given, unchecked.
+   *
+   * @param original The line of the original side, from 0.
+   * @param modified The line of the modified side, from 0.
+   * @param isCertain Whether every match that is as good holds the pair.
+   * @example
+   * ```ts
+   * import { LineMatch } from "@noldova/diff";
+   *
+   * new LineMatch(0, 1, true).modified; // 1
+   * ```
+   */
+  public constructor(original: number, modified: number, isCertain: boolean);
+}
+
+/**
+ * Pairs the alike lines of the two sides of a change: those that share more than half of their words, where a word is a run of letters, marks,
+ * digits, underscores and dollar signs. The pairs are in order on both sides, and are the ones that are most alike together.
+ *
+ * @remarks
+ * A change of over 40,000 pairs of lines, or with over 20 million words to compare, gets no pairs. Two lines whose word counts alone rule out a
+ * match aren't compared, and don't count.
+ */
+export declare class LineMatcher {
+  /**
+   * Pairs the alike lines in one call.
+   *
+   * @param original The lines of the change's original side.
+   * @param modified The lines of its modified side.
+   * @returns The pairs, in order; none when no two lines are alike or the change is too large.
+   * @example
+   * ```ts
+   * import { LineMatcher } from "@noldova/diff";
+   *
+   * const [pair] = LineMatcher.match(["read(file);"], ["log(name);", "read(file, name);"]);
+   * pair?.modified; // 1
+   * pair?.isCertain; // true
+   * ```
+   */
+  public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[];
+
+  /**
+   * Pairs the alike lines in steps, so a caller can let other work run between them: it pauses before each original line it compares, and after
+   * about 65,000 characters read or words compared.
+   *
+   * @param original The lines of the change's original side.
+   * @param modified The lines of its modified side.
+   * @returns The steps, whose result is what {@link LineMatcher.match} gives.
+   * @example
+   * ```ts
+   * import { LineMatcher } from "@noldova/diff";
+   *
+   * const steps = LineMatcher.steps(["read(file);"], ["read(file, name);"]);
+   * steps.next().done; // false
+   * ```
+   */
+  public static steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[], void>;
+}
+
+/**
  * One region of a 3-way merge, with its span in the base, ours and theirs; the regions together cover each sequence once, in order.
  */
 export declare class MergeRegion {

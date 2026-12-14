@@ -4,7 +4,7 @@
 [![npm](https://badgen.net/npm/v/@noldova/diff)](https://www.npmjs.com/package/@noldova/diff)
 [![License: MIT](https://badgen.net/static/license/MIT/blue)](LICENSE)
 
-`@noldova/diff` is Noldova's diff package: line and character diffs, and a 3-way merge of line sequences, framework-free, in TypeScript.
+`@noldova/diff` is Noldova's diff package: line and character diffs, the pairs of alike lines in a change, and a 3-way merge of line sequences, framework-free, in TypeScript.
 It diffs two 100,000-line texts, and merges three, reading each line only a few times.
 Noldova's [code editor](https://github.com/noldova-com/code-editor) uses it for its diff and merge views, and it runs as well in Node, a page or a worker.
 
@@ -22,12 +22,13 @@ npm install --save-exact @noldova/diff
 
 Its peers are `@noldova/context.core` and `@noldova/context.exceptions` 0.0.9 or later, below 0.1.0.
 
-`TextDiff.lines` gives the changes between two lists of lines, and `Merge3.lines` splits a base and two sides into regions:
+`TextDiff.lines` gives the changes between two lists of lines, `LineMatcher.match` pairs a change's lines that share more than half of their words, and `Merge3.lines` splits a base and two sides into regions:
 
 ```ts
-import { Merge3, TextDiff } from "@noldova/diff";
+import { LineMatcher, Merge3, TextDiff } from "@noldova/diff";
 
 const changes = TextDiff.lines(["a", "b", "c"], ["a", "c", "d"]);
+const pairs = LineMatcher.match(["read(file);"], ["log(name);", "read(file, name);"]);
 const regions = Merge3.lines(base, ours, theirs);
 ```
 

@@ -4,7 +4,7 @@
 
 ## What it is
 
-`@noldova/diff` is Noldova's diff package: line and character diffs, and a 3-way merge of line sequences.
+`@noldova/diff` is Noldova's diff package: line and character diffs, the pairs of alike lines in a change, and a 3-way merge of line sequences.
 It is framework-free and holds no DOM, so it runs in Node, a page or a worker; it is shaped as a package of CONTEXT, Noldova's base framework (`@noldova/context.*`), so it can move into CONTEXT later.
 It names no app or editor; its first user is Noldova's code editor, whose diff and merge views are built over it.
 
@@ -12,6 +12,7 @@ It names no app or editor; its first user is Noldova's code editor, whose diff a
 
 - `TextDiff.lines(original, modified)` gives the changes between two lists of lines, each a `DiffChange` with the original's and the modified side's line ranges.
 - `TextDiff.characters(original, modified)` gives the changes between two strings, by character, in the same form.
+- `LineMatcher.match(original, modified)` pairs the alike lines of a change's two sides, each pair a `LineMatch` that says whether it's certain; `LineMatcher.steps` does it in steps.
 - `Merge3.lines(base, ours, theirs)` splits a base and two sides into regions: unchanged, changed in ours, changed in theirs, changed the same way on both, and conflicting; changes from both sides that overlap or touch form one conflict.
 
 ## Build
@@ -44,4 +45,8 @@ The tests count the work rather than time it, so a slower or busier machine can'
   The regions are diffed from a work list rather than by recursion, so a long text can't overflow the stack, and a region a bisect made doesn't look for anchors again.
 - **Typed-array counts.** The anchor pass counts lines in `Int32Array`s indexed by line id, cleared by a generation stamp rather than refilled, instead of in maps.
 - **Words first.** `TextDiff.characters` diffs texts over 2,048 characters by words, runs of letters, digits and underscores, and the single characters between them, then each changed span by character, so a long line with many changes costs about as much as its changed words.
+- **Alike lines.** `LineMatcher` pairs the lines of a change's two sides that share more than half of their words, in order on both sides, with the greatest total share, by dynamic programming over every two lines.
+  Where more than one match is as good, it takes a pair as soon as a best match holds one, so a view always lines up the same lines.
+  A pair is certain when no other pair of any best match crosses it or shares a line with it: a best match without the pair would hold such a pair, or could add this one. Totals that differ by less than a billionth count as equal, so rounding never makes a pair certain.
+  It is here rather than in an editor so that a view and a tool that writes files by the pairs, such as one that stages lines, follow one rule.
 - **Its own package.** Diff and 3-way merge are general capabilities with no editor types, so they live in their own repository and package, which an app or editor installs from npm, pinned exactly.

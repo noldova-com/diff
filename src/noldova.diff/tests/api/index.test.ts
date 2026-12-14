@@ -13,7 +13,7 @@ import * as api from "@noldova/diff";
 export class DiffApiTests {
   @TestMethod
   public exportsTheCompleteCatalog(): void {
-    const exportNames: readonly string[] = ["DiffChange", "Merge3", "MergeRegion", "MergeRegionKind", "TextDiff"];
+    const exportNames: readonly string[] = ["DiffChange", "LineMatch", "LineMatcher", "Merge3", "MergeRegion", "MergeRegionKind", "TextDiff"];
 
     Assert.areEqual(exportNames.join(","), Object.keys(api).sort().join(","));
   }
