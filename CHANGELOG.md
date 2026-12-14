@@ -4,6 +4,15 @@
 
 Each version's section is written by the pull request that changes the version, from the pull requests merged since the previous version; other pull requests don't edit this file.
 
+## 0.0.3
+
+Pairs the alike lines of a change, so a view and a tool that writes files by the pairs can follow one rule.
+
+- `LineMatcher.match` pairs the lines of a change's two sides that share more than half of their words, in order on both sides, and `LineMatcher.steps` does it in steps, so a long change doesn't hold a page.
+- Each pair, a `LineMatch`, says whether it's certain: whether every match that is as good holds it.
+- A change of over 40,000 pairs of lines, or with over 20 million words to compare, isn't compared, and gives `null` rather than an empty list.
+- The package now needs `@noldova/context.core` and `@noldova/context.exceptions` 0.0.20 or newer, below 0.1.0.
+
 ## 0.0.2
 
 Diffs of texts with many changes stay fast, and give an edit that turns the original into the modified text rather than always the shortest one.
