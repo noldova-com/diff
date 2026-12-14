@@ -32,22 +32,24 @@ export class LineMatcher {
     this.after = new Float64Array((rows + 1) * this.width);
   }
 
-  public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[] {
-    const steps: Generator<void, readonly LineMatch[], void> = LineMatcher.steps(original, modified);
-    let step: IteratorResult<void, readonly LineMatch[]> = steps.next();
+  public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[] | null {
+    const steps: Generator<void, readonly LineMatch[] | null, void> = LineMatcher.steps(original, modified);
+    let step: IteratorResult<void, readonly LineMatch[] | null> = steps.next();
     while (step.done !== true)
       step = steps.next();
     return step.value;
   }
 
-  public static *steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[], void> {
+  public static *steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[] | null, void> {
     const cells: number = original.length * modified.length;
-    if (cells === 0 || cells > LineMatcher.CELL_LIMIT)
+    if (cells === 0)
       return [];
+    if (cells > LineMatcher.CELL_LIMIT)
+      return null;
     const originalWords: readonly (readonly string[])[] = yield* LineMatcher.wordsOf(original);
     const modifiedWords: readonly (readonly string[])[] = yield* LineMatcher.wordsOf(modified);
     if (LineMatcher.comparisons(originalWords, modifiedWords) > LineMatcher.WORD_LIMIT)
-      return [];
+      return null;
     const matcher: LineMatcher = new LineMatcher(original.length, modified.length);
     yield* matcher.compare(originalWords, modifiedWords);
     return matcher.matches();

@@ -134,8 +134,8 @@ export declare class LineMatch {
  * digits, underscores and dollar signs. The pairs are in order on both sides, and are the ones that are most alike together.
  *
  * @remarks
- * A change of over 40,000 pairs of lines, or with over 20 million words to compare, gets no pairs. Two lines whose word counts alone rule out a
- * match aren't compared, and don't count.
+ * A change of over 40,000 pairs of lines, or with over 20 million words to compare, isn't compared, and gets null. Two lines whose word counts
+ * alone rule out a match aren't compared either, and don't count.
  */
 export declare class LineMatcher {
   /**
@@ -143,17 +143,17 @@ export declare class LineMatcher {
    *
    * @param original The lines of the change's original side.
    * @param modified The lines of its modified side.
-   * @returns The pairs, in order; none when no two lines are alike or the change is too large.
+   * @returns The pairs, in order, none when no two lines are alike; or null when the change is too large to compare.
    * @example
    * ```ts
    * import { LineMatcher } from "@noldova/diff";
    *
-   * const [pair] = LineMatcher.match(["read(file);"], ["log(name);", "read(file, name);"]);
+   * const pair = LineMatcher.match(["read(file);"], ["log(name);", "read(file, name);"])?.[0];
    * pair?.modified; // 1
    * pair?.isCertain; // true
    * ```
    */
-  public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[];
+  public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[] | null;
 
   /**
    * Pairs the alike lines in steps, so a caller can let other work run between them: it pauses before each original line it compares, and after
@@ -170,7 +170,7 @@ export declare class LineMatcher {
    * steps.next().done; // false
    * ```
    */
-  public static steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[], void>;
+  public static steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[] | null, void>;
 }
 
 /**

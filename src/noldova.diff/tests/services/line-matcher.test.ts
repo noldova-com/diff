@@ -6,6 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import "@noldova/context.core";
 import { Assert, TestClass, TestMethod } from "@noldova/context.testing";
 import { type DiffChange, LineMatch, LineMatcher, TextDiff } from "@noldova/diff";
 
@@ -52,8 +53,8 @@ export class LineMatcherTests {
 
   @TestMethod
   public findsNoPairWhereASideIsEmpty(): void {
-    Assert.areEqual(0, LineMatcher.match([], ["a"]).length);
-    Assert.areEqual(0, LineMatcher.match(["a"], []).length);
+    Assert.areEqual(0, LineMatcher.match([], ["a"])?.length);
+    Assert.areEqual(0, LineMatcher.match(["a"], [])?.length);
   }
 
   @TestMethod
@@ -78,7 +79,7 @@ export class LineMatcherTests {
       const most: number = Math.max(...all.map(t => LineMatcherTests.totalOf(t, original, modified)));
       const best: readonly (readonly LineMatch[])[] = all.filter(t => LineMatcherTests.totalOf(t, original, modified) > most - 1e-9);
       const inEvery = (pair: LineMatch): boolean => best.every(t => t.some(other => other.original === pair.original && other.modified === pair.modified));
-      const found: readonly LineMatch[] = LineMatcher.match(original, modified);
+      const found: readonly LineMatch[] = LineMatcher.match(original, modified) ?? [];
 
       Assert.isTrue(LineMatcherTests.totalOf(found, original, modified) > most - 1e-9, `Not a best match: ${JSON.stringify({ original, modified, found })}`);
       Assert.isTrue(found.every(t => t.isCertain === inEvery(t)), `Not certain as it says: ${JSON.stringify({ original, modified, found })}`);
@@ -90,11 +91,11 @@ export class LineMatcherTests {
   }
 
   @TestMethod
-  public stepsThroughAChangeLineByLineAndFindsNoPairInOneOfTooManyLines(): void {
+  public stepsThroughAChangeLineByLineAndDoesNotCompareOneOfTooManyLines(): void {
     const lines = (count: number, suffix: string): readonly string[] => Array.from({ length: count }, (_, i) => `same words ${i}${suffix}`);
 
     Assert.areEqual("203 steps, 200 pairs", LineMatcherTests.run(lines(200, ""), lines(200, "x")));
-    Assert.areEqual("0 steps, 0 pairs", LineMatcherTests.run(lines(200, ""), lines(201, "x")));
+    Assert.areEqual("0 steps, not compared", LineMatcherTests.run(lines(200, ""), lines(201, "x")));
   }
 
   @TestMethod
@@ -107,26 +108,26 @@ export class LineMatcherTests {
   }
 
   @TestMethod
-  public pausesByTheWordsItComparesAndFindsNoPairInAChangeOfTooMany(): void {
+  public pausesByTheWordsItComparesAndDoesNotCompareAChangeOfTooMany(): void {
     const lines = (count: number, words: number, suffix: string): readonly string[] => Array.from({ length: count }, () => `${"w ".repeat(words)}${suffix}`);
 
     Assert.areEqual("4 steps, 2 pairs", LineMatcherTests.run(lines(2, 16_383, "a"), lines(2, 16_383, "b")));
-    Assert.areEqual("12 steps, 0 pairs", LineMatcherTests.run(lines(40, 6399, "a"), lines(40, 6399, "b")));
+    Assert.areEqual("12 steps, not compared", LineMatcherTests.run(lines(40, 6399, "a"), lines(40, 6399, "b")));
   }
 
   private static run(original: readonly string[], modified: readonly string[]): string {
-    const steps: Generator<void, readonly LineMatch[], void> = LineMatcher.steps(original, modified);
+    const steps: Generator<void, readonly LineMatch[] | null, void> = LineMatcher.steps(original, modified);
     let count: number = 0;
-    let step: IteratorResult<void, readonly LineMatch[]> = steps.next();
+    let step: IteratorResult<void, readonly LineMatch[] | null> = steps.next();
     while (step.done !== true) {
       count++;
       step = steps.next();
     }
-    return `${count} steps, ${step.value.length} pairs`;
+    return `${count} steps, ${Object.isNull(step.value) ? "not compared" : `${step.value.length} pairs`}`;
   }
 
   private static pairs(original: readonly string[], modified: readonly string[]): string {
-    return LineMatcher.match(original, modified).map(t => `${t.original}>${t.modified}${t.isCertain ? "" : "?"}`).join(" ");
+    return (LineMatcher.match(original, modified) ?? []).map(t => `${t.original}>${t.modified}${t.isCertain ? "" : "?"}`).join(" ");
   }
 
   // The changes of two texts, each split before its pairs, as the code editor's diff view lines them up.
@@ -141,7 +142,9 @@ export class LineMatcherTests {
     const sections: string[] = [];
     let originalStart: number = change.originalStart;
     let modifiedStart: number = change.modifiedStart;
-    for (const pair of LineMatcher.match(original.slice(change.originalStart, change.originalEnd), modified.slice(change.modifiedStart, change.modifiedEnd))) {
+    const pairs: readonly LineMatch[] | null = LineMatcher.match(original.slice(change.originalStart, change.originalEnd),
+      modified.slice(change.modifiedStart, change.modifiedEnd));
+    for (const pair of pairs ?? []) {
       const originalEnd: number = change.originalStart + pair.original;
       const modifiedEnd: number = change.modifiedStart + pair.modified;
       if (originalEnd > originalStart || modifiedEnd > modifiedStart)
