@@ -121,9 +121,24 @@ export class LineMatcherTests {
 
     // 2/3 and 5/6 against 3/4 and 3/4.
     Assert.areEqual("0>1? 1>2? | 0>0? 1>1?", LineMatcherTests.boundsOf(["a b c", "a b c d e f g"], ["a b z", "a b c d e", "b c d e f g x y z"]));
+    // 1 and 2/3 against 5/6 and 5/6, which a scale of a million would tell apart.
+    Assert.areEqual("0>1? 1>2? | 0>0? 1>1?",
+      LineMatcherTests.boundsOf(["a b c d e f", "a b c d e g"], ["a b c d e x", "a b c d e f", "a b c g y z"]));
     // 18 and 22 parts of 31 against 20 and 20, whose scores are rounded.
     Assert.areEqual("0>1? 1>2? | 0>0? 1>1?",
       LineMatcherTests.boundsOf([line("a15"), line("a5", "b10")], [line("a9", "x7"), line("a10", "b6"), line("b10", "x6")]));
+  }
+
+  @TestMethod
+  public scoresEqualSharesOfDifferentCountsOfWordsTheSame(): void {
+    const line = LineMatcherTests.lineOf;
+    // Both share 20 parts of 37 with the other side's line.
+    const [one, long, short] = [line("a20"), line("a20", "x34"), line("a10", "y7")];
+
+    Assert.areEqual("0>1? | 0>0?", LineMatcherTests.boundsOf([one], [long, short]));
+    Assert.areEqual("0>1? | 0>0?", LineMatcherTests.boundsOf([one], [short, long]));
+    Assert.areEqual("0>0? | 1>0?", LineMatcherTests.boundsOf([long, short], [one]));
+    Assert.areEqual("0>0? | 1>0?", LineMatcherTests.boundsOf([short, long], [one]));
   }
 
   @TestMethod
@@ -262,7 +277,7 @@ export class LineMatcherTests {
     return match.reduce((total, t) => total + LineMatcherTests.likenessOf(original, modified, t.original, t.modified), 0);
   }
 
-  // The share of both lines' words, in 840ths, which are whole for every count of up to 8.
+  // The share of both lines' words as the matcher's own number, which defines a best match.
   private static likenessOf(original: readonly string[], modified: readonly string[], row: number, column: number): number {
     const left: readonly string[] = String(original[row]).split(" ");
     const right: string[] = String(modified[column]).split(" ");
@@ -275,6 +290,6 @@ export class LineMatcherTests {
         shared++;
       }
     }
-    return 4 * shared > count ? 840 * 2 * shared / count : 0;
+    return 4 * shared > count ? Math.round(2 * shared / count * 32_607_253_879_200) : 0;
   }
 }

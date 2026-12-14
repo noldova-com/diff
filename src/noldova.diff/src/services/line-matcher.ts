@@ -17,8 +17,9 @@ export class LineMatcher {
   private static readonly WORD_LIMIT: number = 20_000_000;
   private static readonly SLICE_LENGTH: number = 65_536;
   private static readonly LEAST_LIKENESS: number = 0.5;
-  // What two lines with the same words score. Scores are whole numbers, so their totals are exact: 200 pairs, the most a change under the limit
-  // can have, stay under 2 ** 53. It's 2 ** 5 * 3 ** 3 * 5 ** 2 * 7 ** 2 * 11 * 13 * 17 * 19 * 23 * 29, so a share of up to 30 words isn't rounded.
+  // What two lines with the same words score. Any two lines score their share of it, rounded once to a whole number, and a best match is one with the
+  // greatest total of these numbers. Totals are exact: 200 pairs, the most a change under the limit can have, stay under 2 ** 53.
+  // It's 2 ** 5 * 3 ** 3 * 5 ** 2 * 7 ** 2 * 11 * 13 * 17 * 19 * 23 * 29, so a share of up to 30 words is whole before it's rounded.
   private static readonly SAME_SCORE: number = 32_607_253_879_200;
 
   private readonly rows: number;
@@ -101,6 +102,7 @@ export class LineMatcher {
   }
 
   // How alike two lines are by their sorted words: the share that both have, as a whole number, or 0 when it's too small for the lines to be alike.
+  // It's divided first, so equal shares of different counts of words give the same number, and a greater share never gives a smaller one.
   private static likeness(original: readonly string[], modified: readonly string[]): number {
     let shared: number = 0;
     let left: number = 0;
@@ -116,7 +118,7 @@ export class LineMatcher {
         right++;
     }
     const count: number = original.length + modified.length;
-    return 2 * shared > LineMatcher.LEAST_LIKENESS * count ? shared * Math.round(2 * LineMatcher.SAME_SCORE / count) : 0;
+    return 2 * shared > LineMatcher.LEAST_LIKENESS * count ? Math.round(2 * shared / count * LineMatcher.SAME_SCORE) : 0;
   }
 
   // Fills in how alike each two lines are, and the best total of the lines from each two on.
