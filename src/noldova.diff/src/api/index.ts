@@ -8,6 +8,8 @@
 
 export { MergeRegionKind } from "../enums/merge-region-kind.js";
 export { DiffChange } from "../models/diff-change.js";
+export { LineMatch } from "../models/line-match.js";
 export { MergeRegion } from "../models/merge-region.js";
+export { LineMatcher } from "../services/line-matcher.js";
 export { Merge3 } from "../services/merge3.js";
 export { TextDiff } from "../services/text-diff.js";
