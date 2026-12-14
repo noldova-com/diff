@@ -4,6 +4,13 @@
 
 Each version's section is written by the pull request that changes the version, from the pull requests merged since the previous version; other pull requests don't edit this file.
 
+## 0.0.4
+
+Says how far the best matches of a change's lines differ, so a tool that writes files by them knows which places are sure.
+
+- `LineMatcher.bounds` gives the two outermost of the matches that are as good, a `LineMatchBounds`: `earliest` puts each modified line as early among the original ones as any best match does, and `latest` as late. A line that both put at one place has that place in every best match.
+- How alike two lines are is now one whole number, the share of their words that both have, rounded once, in place of a fraction compared with a tolerance. `LineMatcher.match` can pair other lines only where two matches were as good to within a billionth, and matches of short lines that are as good always count so.
+
 ## 0.0.3
 
 Pairs the alike lines of a change, so a view and a tool that writes files by the pairs can follow one rule.
