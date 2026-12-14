@@ -17,9 +17,10 @@ export class LineMatcher {
   private static readonly WORD_LIMIT: number = 20_000_000;
   private static readonly SLICE_LENGTH: number = 65_536;
   private static readonly LEAST_LIKENESS: number = 0.5;
-  // What two lines with the same words score. Any two lines score their share of it, rounded once to a whole number, and a best match is one with the
-  // greatest total of these numbers. Totals are exact: 200 pairs, the most a change under the limit can have, stay under 2 ** 53.
-  // It's 2 ** 5 * 3 ** 3 * 5 ** 2 * 7 ** 2 * 11 * 13 * 17 * 19 * 23 * 29, so a share of up to 30 words is whole before it's rounded.
+  // What two lines with the same words score. Any two lines score their share of it, rounded once to a whole number, and these rounded scores define
+  // a best match: the one with their greatest total. Totals are exact: 200 pairs, the most a change under the limit can have, stay under 2 ** 53.
+  // It's 2 ** 5 * 3 ** 3 * 5 ** 2 * 7 ** 2 * 11 * 13 * 17 * 19 * 23 * 29, so a share of up to 30 words is whole before it's rounded, and matches of
+  // short lines that are as good stay so: 1 + 2/3 is 5/6 + 5/6 here, while a million would give 1,666,667 and 1,666,666.
   private static readonly SAME_SCORE: number = 32_607_253_879_200;
 
   private readonly rows: number;
