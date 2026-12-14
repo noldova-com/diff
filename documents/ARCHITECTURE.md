@@ -12,7 +12,7 @@ It names no app or editor; its first user is Noldova's code editor, whose diff a
 
 - `TextDiff.lines(original, modified)` gives the changes between two lists of lines, each a `DiffChange` with the original's and the modified side's line ranges.
 - `TextDiff.characters(original, modified)` gives the changes between two strings, by character, in the same form.
-- `LineMatcher.match(original, modified)` pairs the alike lines of a change's two sides, each pair a `LineMatch` that says whether it's certain; `LineMatcher.steps` does it in steps.
+- `LineMatcher.match(original, modified)` pairs the alike lines of a change's two sides, each pair a `LineMatch` that says whether it's certain; `LineMatcher.steps` does it in steps. Both give null for a change too large to compare.
 - `Merge3.lines(base, ours, theirs)` splits a base and two sides into regions: unchanged, changed in ours, changed in theirs, changed the same way on both, and conflicting; changes from both sides that overlap or touch form one conflict.
 
 ## Build
