@@ -48,7 +48,9 @@ The tests count the work rather than time it, so a slower or busier machine can'
 - **Words first.** `TextDiff.characters` diffs texts over 2,048 characters by words, runs of letters, digits and underscores, and the single characters between them, then each changed span by character, so a long line with many changes costs about as much as its changed words.
 - **Alike lines.** `LineMatcher` pairs the lines of a change's two sides that share more than half of their words, in order on both sides, with the greatest total share, by dynamic programming over every two lines.
   Where more than one match is as good, it takes a pair as soon as a best match holds one, so a view always lines up the same lines.
-  A pair is certain when no other pair of any best match crosses it or shares a line with it: a best match without the pair would hold such a pair, or could add this one. Totals that differ by less than a billionth count as equal, so rounding never makes a pair certain.
+  A pair is certain when no other pair of any best match crosses it or shares a line with it: a best match without the pair would hold such a pair, or could add this one.
+  How alike two lines are is a whole number, so totals are exact and two matches are as good only when their totals are the same: a tolerance would let matches through that lie outside the two outermost.
+  The number is a multiple of one part of the two lines' words, so shares of the same count of words always add up right, and up to 30 words of both lines together it isn't rounded at all.
   Every best match lies between two outermost ones, `LineMatcher.bounds`: where a match crossed one of them, the two could be joined there into a best match further out.
   So a line that both put at one place has that place in every best match, also where its neighbors' pairs aren't certain.
   It is here rather than in an editor so that a view and a tool that writes files by the pairs, such as one that stages lines, follow one rule.

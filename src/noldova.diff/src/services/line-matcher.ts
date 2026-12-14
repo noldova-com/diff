@@ -17,7 +17,9 @@ export class LineMatcher {
   private static readonly WORD_LIMIT: number = 20_000_000;
   private static readonly SLICE_LENGTH: number = 65_536;
   private static readonly LEAST_LIKENESS: number = 0.5;
-  private static readonly ROUNDING: number = 1e-9;
+  // What two lines with the same words score. Scores are whole numbers, so their totals are exact: 200 pairs, the most a change under the limit
+  // can have, stay under 2 ** 53. It's 2 ** 5 * 3 ** 3 * 5 ** 2 * 7 ** 2 * 11 * 13 * 17 * 19 * 23 * 29, so a share of up to 30 words isn't rounded.
+  private static readonly SAME_SCORE: number = 32_607_253_879_200;
 
   private readonly rows: number;
   private readonly columns: number;
@@ -98,7 +100,7 @@ export class LineMatcher {
     return 2 * Math.min(original, modified) > LineMatcher.LEAST_LIKENESS * (original + modified);
   }
 
-  // The share of two lines' sorted words that both have, or 0 when it's too small for the lines to be alike.
+  // How alike two lines are by their sorted words: the share that both have, as a whole number, or 0 when it's too small for the lines to be alike.
   private static likeness(original: readonly string[], modified: readonly string[]): number {
     let shared: number = 0;
     let left: number = 0;
@@ -113,8 +115,8 @@ export class LineMatcher {
       if (b <= a)
         right++;
     }
-    const likeness: number = 2 * shared / (original.length + modified.length);
-    return likeness > LineMatcher.LEAST_LIKENESS ? likeness : 0;
+    const count: number = original.length + modified.length;
+    return 2 * shared > LineMatcher.LEAST_LIKENESS * count ? shared * Math.round(2 * LineMatcher.SAME_SCORE / count) : 0;
   }
 
   // Fills in how alike each two lines are, and the best total of the lines from each two on.
@@ -164,16 +166,16 @@ export class LineMatcher {
   // No best match leaves the space between the two: where one crossed an outermost one, following it from there would be a best match further out.
   private outermost(isLate: boolean): readonly LineMatch[] {
     const certain: ReadonlySet<number> = this.certainPairs();
-    const least: number = this.afterAt(0) - LineMatcher.ROUNDING;
+    const best: number = this.afterAt(0);
     const matches: LineMatch[] = [];
     let total: number = 0;
     let at: number = 0;
-    while (total < least) {
+    while (total < best) {
       const likeness: number = this.alikeAt(at);
       const [first, last] = isLate ? [at + this.width, at + 1] : [at + 1, at + this.width];
-      if (total + this.afterAt(first) >= least)
+      if (total + this.afterAt(first) === best)
         at = first;
-      else if (likeness > 0 && total + likeness + this.afterAt(at + this.width + 1) >= least) {
+      else if (likeness > 0 && total + likeness + this.afterAt(at + this.width + 1) === best) {
         matches.push(new LineMatch(this.rowOf(at), this.columnOf(at), certain.has(at)));
         total += likeness;
         at += this.width + 1;
@@ -211,7 +213,7 @@ export class LineMatcher {
   // Each pair that any best match holds, in the order of the original's lines and then the modified side's.
   private bestPairs(): readonly number[] {
     const before: Float64Array = new Float64Array((this.rows + 1) * this.width);
-    const least: number = this.afterAt(0) - LineMatcher.ROUNDING;
+    const best: number = this.afterAt(0);
     const pairs: number[] = [];
     for (let row = 0; row < this.rows; row++) {
       for (let column = 0; column < this.columns; column++) {
@@ -219,7 +221,7 @@ export class LineMatcher {
         const likeness: number = this.alikeAt(at);
         const total: number = likeness > 0 ? Number(before[at]) + likeness : 0;
         before[at + this.width + 1] = Math.max(Number(before[at + 1]), Number(before[at + this.width]), total);
-        if (likeness > 0 && total + this.afterAt(at + this.width + 1) >= least)
+        if (likeness > 0 && total + this.afterAt(at + this.width + 1) === best)
           pairs.push(at);
       }
     }

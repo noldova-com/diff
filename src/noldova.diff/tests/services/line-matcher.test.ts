@@ -105,6 +105,28 @@ export class LineMatcherTests {
   }
 
   @TestMethod
+  public takesTheBetterOfTwoMatchesThatDifferByLessThanABillionth(): void {
+    const line = LineMatcherTests.lineOf;
+    const original: readonly string[] = [line("a91"), line("b67"), line("c91"), line("d67")];
+    const modified: readonly string[] = [line("a59", "x79"), line("a63", "b58", "x9"), line("b55", "x84"),
+      line("c59", "y79"), line("c63", "d58", "y9"), line("d55", "y84")];
+
+    Assert.areEqual("0>0 1>1 2>3 3>4", LineMatcherTests.pairs(original, modified));
+    Assert.areEqual("0>0 1>1 2>3 3>4 | 0>0 1>1 2>3 3>4", LineMatcherTests.boundsOf(original, modified));
+  }
+
+  @TestMethod
+  public countsMatchesAsAsGoodWhenTheirPairsShareDifferentPartsWithTheSameTotal(): void {
+    const line = LineMatcherTests.lineOf;
+
+    // 2/3 and 5/6 against 3/4 and 3/4.
+    Assert.areEqual("0>1? 1>2? | 0>0? 1>1?", LineMatcherTests.boundsOf(["a b c", "a b c d e f g"], ["a b z", "a b c d e", "b c d e f g x y z"]));
+    // 18 and 22 parts of 31 against 20 and 20, whose scores are rounded.
+    Assert.areEqual("0>1? 1>2? | 0>0? 1>1?",
+      LineMatcherTests.boundsOf([line("a15"), line("a5", "b10")], [line("a9", "x7"), line("a10", "b6"), line("b10", "x6")]));
+  }
+
+  @TestMethod
   public boundsThePlaceOfEachModifiedLineInEveryBestMatchOfRandomChanges(): void {
     const random: Random = new Random(71);
     let same: number = 0;
@@ -172,6 +194,11 @@ export class LineMatcherTests {
     return (LineMatcher.match(original, modified) ?? []).map(t => `${t.original}>${t.modified}${t.isCertain ? "" : "?"}`).join(" ");
   }
 
+  // A line of words given by their letter and how often each comes, such as "a3".
+  private static lineOf(...counts: readonly string[]): string {
+    return counts.flatMap(t => Array.from({ length: Number(t.slice(1)) }, () => t.charAt(0))).join(" ");
+  }
+
   private static boundsOf(original: readonly string[], modified: readonly string[]): string {
     const bounds: LineMatchBounds | null = LineMatcher.bounds(original, modified);
     return [bounds?.earliest ?? [], bounds?.latest ?? []].map(t => t.map(u => `${u.original}>${u.modified}${u.isCertain ? "" : "?"}`).join(" ")).join(" | ");
@@ -217,7 +244,7 @@ export class LineMatcherTests {
   private static bestMatches(original: readonly string[], modified: readonly string[]): readonly (readonly LineMatch[])[] {
     const all: readonly (readonly LineMatch[])[] = LineMatcherTests.everyMatch(original, modified, 0, 0);
     const most: number = Math.max(...all.map(t => LineMatcherTests.totalOf(t, original, modified)));
-    return all.filter(t => LineMatcherTests.totalOf(t, original, modified) > most - 1e-9);
+    return all.filter(t => LineMatcherTests.totalOf(t, original, modified) === most);
   }
 
   private static everyMatch(original: readonly string[], modified: readonly string[], row: number, column: number): readonly (readonly LineMatch[])[] {
@@ -235,6 +262,7 @@ export class LineMatcherTests {
     return match.reduce((total, t) => total + LineMatcherTests.likenessOf(original, modified, t.original, t.modified), 0);
   }
 
+  // The share of both lines' words, in 840ths, which are whole for every count of up to 8.
   private static likenessOf(original: readonly string[], modified: readonly string[], row: number, column: number): number {
     const left: readonly string[] = String(original[row]).split(" ");
     const right: string[] = String(modified[column]).split(" ");
@@ -247,6 +275,6 @@ export class LineMatcherTests {
         shared++;
       }
     }
-    return 4 * shared > count ? 2 * shared / count : 0;
+    return 4 * shared > count ? 840 * 2 * shared / count : 0;
   }
 }
