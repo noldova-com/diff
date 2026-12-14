@@ -130,6 +130,41 @@ export declare class LineMatch {
 }
 
 /**
+ * The two outermost of the matches of a change that are as good: every other one puts each modified line between the places these two give it.
+ * A modified line's place is the number of original lines that come before it: those up to its own one, or, where it has none, up to the next
+ * pair's. Where no pair follows either, all of them do.
+ *
+ * @remarks
+ * A caller that writes a file by a match can write a line where both put it at one place among the lines it keeps, and has no sure place for it
+ * where they don't.
+ */
+export declare class LineMatchBounds {
+  /**
+   * The match that puts each modified line as early among the original ones as any does.
+   */
+  public readonly earliest: readonly LineMatch[];
+
+  /**
+   * The match that puts each modified line as late among the original ones as any does.
+   */
+  public readonly latest: readonly LineMatch[];
+
+  /**
+   * Initializes the bounds. The values are taken as given, unchecked.
+   *
+   * @param earliest The match that puts each modified line as early as any does.
+   * @param latest The match that puts each modified line as late as any does.
+   * @example
+   * ```ts
+   * import { LineMatch, LineMatchBounds } from "@noldova/diff";
+   *
+   * new LineMatchBounds([new LineMatch(0, 1, false)], [new LineMatch(0, 0, false)]).latest.length; // 1
+   * ```
+   */
+  public constructor(earliest: readonly LineMatch[], latest: readonly LineMatch[]);
+}
+
+/**
  * Pairs the alike lines of the two sides of a change: those that share more than half of their words, where a word is a run of letters, marks,
  * digits, underscores and dollar signs. The pairs are in order on both sides, and are the ones that are most alike together.
  *
@@ -138,6 +173,23 @@ export declare class LineMatch {
  * alone rule out a match aren't compared either, and don't count.
  */
 export declare class LineMatcher {
+  /**
+   * Gives how far the matches that are as good differ, in one call.
+   *
+   * @param original The lines of the change's original side.
+   * @param modified The lines of its modified side.
+   * @returns The two outermost matches, the same one twice when every pair is certain; or null when the change is too large to compare.
+   * @example
+   * ```ts
+   * import { LineMatcher } from "@noldova/diff";
+   *
+   * const bounds = LineMatcher.bounds(["return read(x);"], ["log(x);", "return read(y);", "return read(z);"]);
+   * bounds?.earliest[0]?.modified; // 2
+   * bounds?.latest[0]?.modified; // 1
+   * ```
+   */
+  public static bounds(original: readonly string[], modified: readonly string[]): LineMatchBounds | null;
+
   /**
    * Pairs the alike lines in one call.
    *

@@ -8,7 +8,7 @@
 
 import "@noldova/context.core";
 import { Assert, TestClass, TestMethod } from "@noldova/context.testing";
-import { type DiffChange, LineMatch, LineMatcher, TextDiff } from "@noldova/diff";
+import { type DiffChange, LineMatch, type LineMatchBounds, LineMatcher, TextDiff } from "@noldova/diff";
 
 import { Random } from "../support/random.js";
 
@@ -75,19 +75,61 @@ export class LineMatcherTests {
       const lineOf = (): string => Array.from({ length: 1 + random.next(4) }, () => "abcde".charAt(random.next(5))).join(" ");
       const original: readonly string[] = Array.from({ length: 1 + random.next(4) }, lineOf);
       const modified: readonly string[] = Array.from({ length: 1 + random.next(4) }, lineOf);
-      const all: readonly (readonly LineMatch[])[] = LineMatcherTests.everyMatch(original, modified, 0, 0);
-      const most: number = Math.max(...all.map(t => LineMatcherTests.totalOf(t, original, modified)));
-      const best: readonly (readonly LineMatch[])[] = all.filter(t => LineMatcherTests.totalOf(t, original, modified) > most - 1e-9);
+      const best: readonly (readonly LineMatch[])[] = LineMatcherTests.bestMatches(original, modified);
       const inEvery = (pair: LineMatch): boolean => best.every(t => t.some(other => other.original === pair.original && other.modified === pair.modified));
       const found: readonly LineMatch[] = LineMatcher.match(original, modified) ?? [];
+      const text: string = JSON.stringify({ original, modified, found });
 
-      Assert.isTrue(LineMatcherTests.totalOf(found, original, modified) > most - 1e-9, `Not a best match: ${JSON.stringify({ original, modified, found })}`);
-      Assert.isTrue(found.every(t => t.isCertain === inEvery(t)), `Not certain as it says: ${JSON.stringify({ original, modified, found })}`);
+      Assert.isTrue(best.some(t => LineMatcherTests.keysOf(t) === LineMatcherTests.keysOf(found)), `Not a best match: ${text}`);
+      Assert.isTrue(found.every(t => t.isCertain === inEvery(t)), `Not certain as it says: ${text}`);
       certain += found.filter(t => t.isCertain).length;
       uncertain += found.filter(t => !t.isCertain).length;
     }
 
     Assert.isTrue(certain > 500 && uncertain > 100, `${certain} certain, ${uncertain} not`);
+  }
+
+  @TestMethod
+  public givesTheMatchesThatPutEachModifiedLineAsEarlyAndAsLateAsAnyBestMatchDoes(): void {
+    Assert.areEqual("0>2? | 0>1?", LineMatcherTests.boundsOf(["return read(x);"], ["log(x);", "return read(y);", "return read(z);"]));
+    Assert.areEqual("0>0? | 1>0?", LineMatcherTests.boundsOf(["use a b c", "use a b d"], ["use a b e"]));
+    Assert.areEqual("0>0 1>2? | 0>0 1>1?", LineMatcherTests.boundsOf(["use a b c", "read d e f"], ["use a b x", "read d e g", "read d e h"]));
+    Assert.areEqual("0>1 | 0>1", LineMatcherTests.boundsOf(["return x;"], ["log(x);", "return y x;"]));
+    Assert.areEqual(" | ", LineMatcherTests.boundsOf(["a"], ["b"]));
+    Assert.areEqual(" | ", LineMatcherTests.boundsOf([], ["b"]));
+  }
+
+  @TestMethod
+  public givesNoBoundsForAChangeOfTooManyLines(): void {
+    Assert.isTrue(Object.isNull(LineMatcher.bounds(Array.from({ length: 200 }, () => "a"), Array.from({ length: 201 }, () => "a"))));
+  }
+
+  @TestMethod
+  public boundsThePlaceOfEachModifiedLineInEveryBestMatchOfRandomChanges(): void {
+    const random: Random = new Random(71);
+    let same: number = 0;
+    let apart: number = 0;
+    for (let round = 0; round < 1500; round++) {
+      const lineOf = (): string => Array.from({ length: 1 + random.next(4) }, () => "abcde".charAt(random.next(5))).join(" ");
+      const original: readonly string[] = Array.from({ length: 1 + random.next(4) }, lineOf);
+      const modified: readonly string[] = Array.from({ length: 1 + random.next(4) }, lineOf);
+      const best: readonly (readonly LineMatch[])[] = LineMatcherTests.bestMatches(original, modified);
+      const bounds: LineMatchBounds | null = LineMatcher.bounds(original, modified);
+      const [earliest, latest] = [bounds?.earliest ?? [], bounds?.latest ?? []];
+      const text: string = JSON.stringify({ original, modified, earliest, latest });
+
+      for (const outermost of [earliest, latest])
+        Assert.isTrue(best.some(t => LineMatcherTests.keysOf(t) === LineMatcherTests.keysOf(outermost)), `Not a best match: ${text}`);
+      for (const column of modified.keys()) {
+        const places: readonly number[] = best.map(t => LineMatcherTests.placeOf(t, column, original.length));
+        const [least, most] = [LineMatcherTests.placeOf(earliest, column, original.length), LineMatcherTests.placeOf(latest, column, original.length)];
+        Assert.areEqual(`${Math.min(...places)} ${Math.max(...places)}`, `${least} ${most}`, `Not the places of line ${column}: ${text}`);
+        same += best.length > 1 && least === most ? 1 : 0;
+        apart += least < most ? 1 : 0;
+      }
+    }
+
+    Assert.isTrue(same > 50 && apart > 50, `${same} at one place, ${apart} not`);
   }
 
   @TestMethod
@@ -130,6 +172,23 @@ export class LineMatcherTests {
     return (LineMatcher.match(original, modified) ?? []).map(t => `${t.original}>${t.modified}${t.isCertain ? "" : "?"}`).join(" ");
   }
 
+  private static boundsOf(original: readonly string[], modified: readonly string[]): string {
+    const bounds: LineMatchBounds | null = LineMatcher.bounds(original, modified);
+    return [bounds?.earliest ?? [], bounds?.latest ?? []].map(t => t.map(u => `${u.original}>${u.modified}${u.isCertain ? "" : "?"}`).join(" ")).join(" | ");
+  }
+
+  // How many original lines come before a modified one: those up to its own one, or up to the next pair's.
+  private static placeOf(match: readonly LineMatch[], modified: number, count: number): number {
+    const next: LineMatch | undefined = match.find(t => t.modified >= modified);
+    if (Object.isUndefined(next))
+      return count;
+    return next.modified === modified ? next.original + 1 : next.original;
+  }
+
+  private static keysOf(match: readonly LineMatch[]): string {
+    return match.map(t => `${t.original}>${t.modified}`).join(" ");
+  }
+
   // The changes of two texts, each split before its pairs, as the code editor's diff view lines them up.
   private static check(expected: readonly string[], original: string, modified: string): void {
     const before: readonly string[] = original.split("\n").map(t => t.trim());
@@ -153,6 +212,12 @@ export class LineMatcherTests {
       modifiedStart = modifiedEnd;
     }
     return [...sections, `${originalStart}-${change.originalEnd}>${modifiedStart}-${change.modifiedEnd}`].join(" ");
+  }
+
+  private static bestMatches(original: readonly string[], modified: readonly string[]): readonly (readonly LineMatch[])[] {
+    const all: readonly (readonly LineMatch[])[] = LineMatcherTests.everyMatch(original, modified, 0, 0);
+    const most: number = Math.max(...all.map(t => LineMatcherTests.totalOf(t, original, modified)));
+    return all.filter(t => LineMatcherTests.totalOf(t, original, modified) > most - 1e-9);
   }
 
   private static everyMatch(original: readonly string[], modified: readonly string[], row: number, column: number): readonly (readonly LineMatch[])[] {

@@ -8,6 +8,7 @@
 
 import "@noldova/context.core";
 
+import { LineMatchBounds } from "../models/line-match-bounds.js";
 import { LineMatch } from "../models/line-match.js";
 
 export class LineMatcher {
@@ -33,17 +34,31 @@ export class LineMatcher {
   }
 
   public static match(original: readonly string[], modified: readonly string[]): readonly LineMatch[] | null {
-    const steps: Generator<void, readonly LineMatch[] | null, void> = LineMatcher.steps(original, modified);
-    let step: IteratorResult<void, readonly LineMatch[] | null> = steps.next();
+    return LineMatcher.finished(LineMatcher.steps(original, modified));
+  }
+
+  public static *steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[] | null, void> {
+    const matcher: LineMatcher | null = yield* LineMatcher.compared(original, modified);
+    return Object.isNull(matcher) ? null : matcher.matches();
+  }
+
+  public static bounds(original: readonly string[], modified: readonly string[]): LineMatchBounds | null {
+    const matcher: LineMatcher | null = LineMatcher.finished(LineMatcher.compared(original, modified));
+    return Object.isNull(matcher) ? null : new LineMatchBounds(matcher.outermost(false), matcher.outermost(true));
+  }
+
+  private static finished<T>(steps: Generator<void, T, void>): T {
+    let step: IteratorResult<void, T> = steps.next();
     while (step.done !== true)
       step = steps.next();
     return step.value;
   }
 
-  public static *steps(original: readonly string[], modified: readonly string[]): Generator<void, readonly LineMatch[] | null, void> {
+  // The matcher with every two lines compared, or null when they're too many.
+  private static *compared(original: readonly string[], modified: readonly string[]): Generator<void, LineMatcher | null, void> {
     const cells: number = original.length * modified.length;
     if (cells === 0)
-      return [];
+      return new LineMatcher(original.length, modified.length);
     if (cells > LineMatcher.CELL_LIMIT)
       return null;
     const originalWords: readonly (readonly string[])[] = yield* LineMatcher.wordsOf(original);
@@ -52,7 +67,7 @@ export class LineMatcher {
       return null;
     const matcher: LineMatcher = new LineMatcher(original.length, modified.length);
     yield* matcher.compare(originalWords, modifiedWords);
-    return matcher.matches();
+    return matcher;
   }
 
   private static *wordsOf(lines: readonly string[]): Generator<void, readonly (readonly string[])[], void> {
@@ -141,6 +156,30 @@ export class LineMatcher {
         row++;
       else
         column++;
+    }
+    return matches;
+  }
+
+  // Walks the best match that passes the original's lines as soon as any does, so each modified line comes as late among them as it can, or as early.
+  // No best match leaves the space between the two: where one crossed an outermost one, following it from there would be a best match further out.
+  private outermost(isLate: boolean): readonly LineMatch[] {
+    const certain: ReadonlySet<number> = this.certainPairs();
+    const least: number = this.afterAt(0) - LineMatcher.ROUNDING;
+    const matches: LineMatch[] = [];
+    let total: number = 0;
+    let at: number = 0;
+    while (total < least) {
+      const likeness: number = this.alikeAt(at);
+      const [first, last] = isLate ? [at + this.width, at + 1] : [at + 1, at + this.width];
+      if (total + this.afterAt(first) >= least)
+        at = first;
+      else if (likeness > 0 && total + likeness + this.afterAt(at + this.width + 1) >= least) {
+        matches.push(new LineMatch(this.rowOf(at), this.columnOf(at), certain.has(at)));
+        total += likeness;
+        at += this.width + 1;
+      }
+      else
+        at = last;
     }
     return matches;
   }
