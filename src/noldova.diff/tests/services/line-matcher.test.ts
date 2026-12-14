@@ -6,6 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import "@noldova/context.core";
 import { Assert, TestClass, TestMethod } from "@noldova/context.testing";
 import { type DiffChange, LineMatch, LineMatcher, TextDiff } from "@noldova/diff";
 
@@ -122,7 +123,7 @@ export class LineMatcherTests {
       count++;
       step = steps.next();
     }
-    return `${count} steps, ${step.value === null ? "not compared" : `${step.value.length} pairs`}`;
+    return `${count} steps, ${Object.isNull(step.value) ? "not compared" : `${step.value.length} pairs`}`;
   }
 
   private static pairs(original: readonly string[], modified: readonly string[]): string {
