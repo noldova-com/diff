@@ -13,10 +13,10 @@ import { StringIds } from "@noldova/diff/services/string-ids.js";
 export class StringIdsTests {
   @TestMethod
   public numbersValuesInOrderExtendingTheNumbersAlreadyGiven(): void {
-    const ids: StringIds = new StringIds();
+    const stringIds: StringIds = new StringIds();
 
-    Assert.areEqual("0,1,0", ids.encode(["a", "b", "a"]).join(","));
-    Assert.areEqual("1,2", ids.encode(["b", "c"]).join(","));
+    Assert.areEqual("0,1,0", stringIds.encode(["a", "b", "a"]).join(","));
+    Assert.areEqual("1,2", stringIds.encode(["b", "c"]).join(","));
   }
 
   @TestMethod
